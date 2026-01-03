@@ -1,0 +1,7 @@
+static/fv.mp4
+*.mp4
+.venv/
+.venv1/
+__pycache__/
+*.sqlite3
+.env

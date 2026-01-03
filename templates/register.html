@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register User</title>
+    <style>
+        /* Make the page fill the viewport */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: Arial, sans-serif;
+        }
+
+        /* This container will hold everything (videos + form) */
+        .main-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Left video covers left half of the screen */
+        .video-left {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 50%;
+            height: 100%;
+            object-fit: cover; /* ensures the video fills its box nicely */
+        }
+
+        /* Right video covers right half of the screen */
+        .video-right {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* The form container, centered above the videos */
+        .container {
+            position: relative;
+            z-index: 1; /* ensures form appears above the videos */
+            background: rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            color: #333;
+            margin: 0 auto;
+            margin-top: 5vh; /* a bit of spacing from the top */
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 1rem;
+            display: block;
+            text-align: left;
+            margin-top: 10px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        button {
+            background: #ff7e5f;
+            color: #fff;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Optional: if you want to vertically center the form,
+           you can use a flex container for the body or .main-container. */
+        .center-content {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+        }
+    </style>
+    <script>
+        function captureImage() {
+            const video = document.createElement("video");
+            video.style.display = "none";
+            document.body.appendChild(video);
+
+            const preview = document.querySelector("#preview");
+            preview.innerHTML = "Opening camera...";
+
+            navigator.mediaDevices.getUserMedia({ video: true })
+                .then(stream => {
+                    video.srcObject = stream;
+                    video.play();
+
+                    setTimeout(() => {
+                        const canvas = document.createElement("canvas");
+                        canvas.width = 320;
+                        canvas.height = 240;
+                        const context = canvas.getContext("2d");
+                        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                        const imageData = canvas.toDataURL("image/jpeg");
+                        document.querySelector("#image").value = imageData;
+
+                        preview.innerHTML = `<img src="${imageData}"
+                                              alt="Captured Image"
+                                              style="width: 100%; border-radius: 8px;">`;
+
+                        // stop camera
+                        const localStream = video.srcObject;
+                        localStream.getTracks().forEach(track => track.stop());
+                        document.body.removeChild(video);
+                    }, 4000);
+                })
+                .catch(err => {
+                    console.error("Error accessing the camera: ", err);
+                    preview.innerHTML = "Camera access denied or not available.";
+                });
+        }
+    </script>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Left Video -->
+        <video class="video-left" autoplay muted loop>
+            <source src="/static/fv.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Right Video -->
+        <video class="video-right" autoplay muted loop>
+            <source src="/static/fs.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Use .center-content if you want the form vertically centered -->
+        <div class="center-content">
+            <form action="/register" method="POST" class="container">
+                <h1>Register New User</h1>
+                <div id="preview">Image preview will appear here after capture.</div>
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="floor">Floor Number:</label>
+                <input type="number" id="floor" name="floor" required>
+
+                <button type="button" onclick="captureImage()">Capture Image</button>
+                <input type="hidden" id="image" name="image">
+                <button type="submit">Register</button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>
